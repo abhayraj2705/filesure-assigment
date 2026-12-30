@@ -8,14 +8,15 @@ const ratio = (a: number, b: number) => (a > b ? a / b : b / a)
 
 /**
  * Finds a year whose unit label must be wrong, such as crores marked as lakhs.
- * It changes a figure only when both neighbouring years agree. With one
- * neighbour it reports the jump and leaves the number alone.
+ * It changes a figure only when both neighbouring years agree and neither of
+ * them looks wrong too. Otherwise it reports the jump and leaves the number alone.
  */
 export const wrongUnit: Rule = (w) => {
   const found: Finding[] = []
   const years = [...w.figures.keys()].sort((a, b) => a - b).filter((fy) => w.figures.get(fy)!.revenue > 0)
   const original = new Map(years.map((fy) => [fy, w.figures.get(fy)!.revenue]))
   const explained = new Set<number>()
+  const candidates = new Map<number, { to: Unit; a: number; b: number }>()
 
   years.forEach((fy, i) => {
     const before = years[i - 1]
@@ -26,15 +27,26 @@ export const wrongUnit: Rule = (w) => {
     const isOutlier = ratio(revenue, a) > FAR && ratio(revenue, b) > FAR && revenue > a === revenue > b
     if (!isOutlier) return
 
-    const figures = w.figures.get(fy)!
     const filing = w.active.find((f) => f.kind === 'accounts' && f.fy === fy)!
     const from = filing.unit!
     const to = (Object.keys(UNIT_VALUE) as Unit[]).find((u) => {
       const v = filing.revenueRaw! * UNIT_VALUE[u]
       return u !== from && ratio(v, a) <= NEAR && ratio(v, b) <= NEAR
     })
-    if (!to) return
+    if (to) candidates.set(fy, { to, a, b })
+  })
 
+  years.forEach((fy, i) => {
+    const candidate = candidates.get(fy)
+    if (!candidate) return
+    // Two years in a row that both look wrong: each is the other's evidence, so neither can be trusted.
+    if (candidates.has(years[i - 1]!) || candidates.has(years[i + 1]!)) return
+
+    const { to, a, b } = candidate
+    const revenue = original.get(fy)!
+    const figures = w.figures.get(fy)!
+    const filing = w.active.find((f) => f.kind === 'accounts' && f.fy === fy)!
+    const from = filing.unit!
     const fixed = Math.round(filing.revenueRaw! * UNIT_VALUE[to])
     w.figures.set(fy, {
       ...figures, revenue: fixed, profit: Math.round(filing.profitRaw! * UNIT_VALUE[to]),

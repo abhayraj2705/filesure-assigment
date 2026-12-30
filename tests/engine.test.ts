@@ -60,6 +60,11 @@ describe('rules work on other companies', () => {
     const s = story(company([accounts('A', '2016-17', 100, 5), accounts('B', '2017-18', 130, 6, 'crores'), accounts('C', '2018-19', 160, 9)]))
     expect(s.years[1]!.figures).toMatchObject({ revenue: 13_000_000, profit: 600_000 })
   })
+  it('changes nothing when neighbouring years all look wrong', () => {
+    const s = story(company([accounts('A', '2016-17', 100, 5), accounts('B', '2017-18', 1.2, 0.1), accounts('C', '2018-19', 130, 6), accounts('D', '2019-20', 1.5, 0.1), accounts('E', '2020-21', 160, 9)]))
+    expect(s.years.map((y) => y.figures!.revenue / 1e5)).toEqual([100, 1.2, 130, 1.5, 160])
+    expect(s.findings.filter((f) => f.level === 'main').map((f) => f.id)).toEqual(['jump-2017', 'jump-2018', 'jump-2019', 'jump-2020'])
+  })
   it('reports but does not change a jump in the last year', () => {
     const s = story(company([accounts('A', '2016-17', 100, 5), accounts('B', '2017-18', 1.3, 0.1)]))
     expect(s.findings[0]!.id).toBe('jump-2017')
