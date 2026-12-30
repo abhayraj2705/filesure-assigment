@@ -13,17 +13,18 @@ export function headline(years: Year[], company: string): string {
   const known = withFigures(years)
   const first = known[0]
   const last = known.at(-1)
-  if (!first || !last) return `${company} has filings on record, but no accounts to show revenue or profit.`
+  if (!first || !last) return `${company} has filings on record, but no ${years.some((y) => y.unusable) ? 'usable ' : ''}accounts to show revenue or profit.`
   if (first === last) return `In ${fyLabel(first.fy)}, revenue was ${money(first.figures.revenue)} and the company ${result(first.figures.profit)}.`
 
   const { revenue: a } = first.figures
   const { revenue: b } = last.figures
   const verb = b > a ? 'grew' : b < a ? 'fell' : 'stayed level'
   const losses = known.filter((y) => y.figures.profit < 0).length
-  const gaps = years.filter((y) => !y.figures && y.fy > first.fy && y.fy < last.fy).length
+  const holes = years.filter((y) => !y.figures && y.fy > first.fy && y.fy < last.fy)
+  const gaps = holes.length
   const extras = [
     losses ? `${word(losses)} loss-making ${losses === 1 ? 'year' : 'years'}` : '',
-    gaps ? `${word(gaps)} ${gaps === 1 ? 'year' : 'years'} with no accounts` : '',
+    gaps ? `${word(gaps)} ${gaps === 1 ? 'year' : 'years'} with no ${holes.some((y) => y.unusable) ? 'usable ' : ''}accounts` : '',
   ].filter(Boolean)
   const move = a === b ? `Revenue stayed at ${money(a)}` : `Revenue ${verb} from ${money(a)} to ${money(b)}`
   return `${move} between ${fyLabel(first.fy)} and ${fyLabel(last.fy)}${extras.length ? `, with ${list(extras)} along the way` : ''}.`
@@ -63,6 +64,7 @@ export function chapters(years: Year[]): string[] {
 
 export function yearSentence(year: Year, years: Year[]): string {
   const f = year.figures
+  if (!f && year.unusable) return 'The accounts for this year are in the file but could not be used, so we cannot say how the business did.'
   if (!f) return 'There are no accounts for this year in the file, so we cannot say how the business did.'
   const before = withFigures(years).filter((y) => y.fy < year.fy).at(-1)
   if (!before) return `The first accounts show revenue of ${money(f.revenue)}. The company ${result(f.profit)}.`

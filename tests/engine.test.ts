@@ -96,8 +96,20 @@ describe('rules work on other companies', () => {
   })
   it('sets aside bad entries and keeps the good ones', () => {
     const s = story(company([accounts('A', '2016-17', 100, 5), null, { id: 'B' }, accounts('C', '2017-18', 110, 6, 'dollars'), accounts('D', '2018-20', 120, 6)]))
-    expect(s.years.length).toBe(1)
+    expect(s.years.map((y) => [y.fy, y.figures !== null, y.unusable])).toEqual([[2016, true, null], [2017, false, 'C']])
     expect(s.setAside.length).toBe(4)
+  })
+  it('does not call accounts missing when they are only unusable', () => {
+    const noProfit = { id: 'C', form: 'Accounts', filed: '2019-10-20', financial_year: '2018-19', unit: 'lakhs', revenue: 4 }
+    const s = story(company([accounts('A', '2016-17', 100, 5), accounts('B', '2017-18', 110, 6, 'dollars'), noProfit, accounts('D', '2019-20', 120, 6)]))
+    expect(s.findings.map((f) => f.id)).toEqual(['set-aside'])
+    expect(s.years.map((y) => y.unusable)).toEqual([null, 'B', 'C', null])
+    expect(yearSentence(s.years[1]!, s.years)).toContain('in the file but could not be used')
+    expect(s.headline).toContain('two years with no usable accounts')
+  })
+  it('still reports a missing year next to an unusable one', () => {
+    const s = story(company([accounts('A', '2016-17', 100, 5), accounts('B', '2018-19', 110, 6, 'dollars')]))
+    expect(s.findings.find((f) => f.id === 'missing-accounts')!.title).toBe('The 2017-18 accounts are missing')
   })
   it('tells a story with no accounts at all', () => {
     const s = story(company([{ id: '1', form: 'Director joined', filed: 'soon', name: 'A' }]))

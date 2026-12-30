@@ -71,7 +71,13 @@ export interface Figures {
 
 export interface StoryEvent { filing: CleanFiling; dateUnclear: boolean }
 
-export interface Year { fy: number; figures: Figures | null; events: StoryEvent[] }
+export interface Year {
+  fy: number
+  figures: Figures | null
+  /** The filing whose accounts for this year were set aside, when there are no others. */
+  unusable: string | null
+  events: StoryEvent[]
+}
 
 export type Status = { label: string; tone: 'used' | 'changed' | 'unused' }
 
@@ -82,6 +88,8 @@ export interface Workspace {
   /** Filings still counted, in date order. */
   active: CleanFiling[]
   figures: Map<number, Figures>
+  /** Years whose accounts are in the file but were set aside, with the filing ID. */
+  unusable: Map<number, string>
   dateUnclear: Set<number>
   status: Map<number, Status>
   setAside: SetAside[]

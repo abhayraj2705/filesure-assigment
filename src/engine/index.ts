@@ -9,10 +9,11 @@ export type StoryResult = { ok: true; story: Story } | { ok: false; title: strin
 function buildYears(w: Workspace): { years: Year[]; undated: StoryEvent[] } {
   const byFy = new Map<number, Year>()
   const at = (fy: number) => {
-    if (!byFy.has(fy)) byFy.set(fy, { fy, figures: w.figures.get(fy) ?? null, events: [] })
+    if (!byFy.has(fy)) byFy.set(fy, { fy, figures: w.figures.get(fy) ?? null, unusable: w.figures.has(fy) ? null : w.unusable.get(fy) ?? null, events: [] })
     return byFy.get(fy)!
   }
-  for (const fy of w.figures.keys()) at(fy)
+  const accountYears = [...w.figures.keys(), ...w.unusable.keys()]
+  for (const fy of accountYears) at(fy)
 
   const undated: StoryEvent[] = []
   for (const f of w.active) {
@@ -31,7 +32,6 @@ function buildYears(w: Workspace): { years: Year[]; undated: StoryEvent[] } {
   })
 
   // Fill the holes between known years so a missing year is seen, not skipped.
-  const accountYears = [...w.figures.keys()]
   for (let fy = Math.min(...accountYears); fy < Math.max(...accountYears); fy++) at(fy)
   return { years: [...byFy.values()].sort((a, b) => a.fy - b.fy), undated: loose }
 }
@@ -55,7 +55,7 @@ export function tellStory(input: string): StoryResult {
   const w: Workspace = {
     all,
     active: [...all].sort((a, b) => (a.date ?? '9999').localeCompare(b.date ?? '9999') || a.index - b.index),
-    figures: new Map(), dateUnclear: new Set(), status: new Map(), setAside: [...parsed.setAside],
+    figures: new Map(), unusable: new Map(), dateUnclear: new Set(), status: new Map(), setAside: [...parsed.setAside],
   }
   // Least certain first: those are the ones that need the reader's own judgement.
   const doubt = { Unclear: 0, 'Very likely': 1, Certain: 2 }

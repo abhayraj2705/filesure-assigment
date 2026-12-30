@@ -7,7 +7,9 @@ export const gaps: Rule = (w) => {
   const found: Finding[] = []
   const last = years.at(-1)!
   const missing: number[] = []
-  for (let fy = years[0]!; fy < last; fy++) if (!w.figures.has(fy)) missing.push(fy)
+  // A year whose accounts were set aside is not missing. That finding already covers it.
+  const seen = [...years, ...w.unusable.keys()]
+  for (let fy = Math.min(...seen); fy < Math.max(...seen); fy++) if (!seen.includes(fy)) missing.push(fy)
   if (missing.length) {
     const one = missing.length === 1
     found.push({

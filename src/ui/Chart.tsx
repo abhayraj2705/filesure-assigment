@@ -37,6 +37,7 @@ export function Chart({ story, showFiling }: { story: Story; showFiling: (id: st
   const hasLoss = maxLoss > 0
   const hasCorrected = known.some((f) => f.corrected)
   const hasGap = years.some((y) => !y.figures)
+  const hasUnusable = years.some((y) => y.unusable)
 
   const move = (e: KeyboardEvent, i: number) => {
     const next = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: years.length - 1 }[e.key]
@@ -64,7 +65,7 @@ export function Chart({ story, showFiling }: { story: Story; showFiling: (id: st
             const p = g ? Math.max(g.profit === 0 ? 0 : 2, Math.abs(g.profit) * scale) : 0
             const name = g
               ? `${fyLabel(y.fy)}: revenue ${money(g.revenue)}, ${g.profit < 0 ? 'loss' : 'profit'} ${money(Math.abs(g.profit))}${g.corrected ? ', unit corrected by us' : ''}`
-              : `${fyLabel(y.fy)}: no accounts`
+              : `${fyLabel(y.fy)}: ${y.unusable ? 'accounts could not be used' : 'no accounts'}`
             return (
               <button key={y.fy} ref={(el) => { columns.current[i] = el }} role="tab" id={`tab-${y.fy}`} aria-controls="year-detail"
                 aria-selected={i === picked} aria-label={name} tabIndex={i === picked ? 0 : -1}
@@ -81,7 +82,7 @@ export function Chart({ story, showFiling }: { story: Story; showFiling: (id: st
                     <span className="value" style={{ top: g.profit < 0 ? zero + 24 + p : zero + 4 - p }}>{short(g.profit)}</span>
                   </span>
                 </> : <>
-                  <span className="hole" aria-hidden="true" style={{ height: REVENUE_HEIGHT + 23 }}><span>No accounts</span></span>
+                  <span className="hole" aria-hidden="true" style={{ height: REVENUE_HEIGHT + 23 }}><span>{y.unusable ? 'Not usable' : 'No accounts'}</span></span>
                   <span className="hole second" aria-hidden="true" style={{ height: PROFIT_HEIGHT + 44 }} />
                 </>}
                 <span className="year" aria-hidden="true">{years.length > 6 ? <><span className="year-full">{fyLabel(y.fy)}</span><span className="year-short">{`’${String(y.fy % 100).padStart(2, '0')}-${String((y.fy + 1) % 100).padStart(2, '0')}`}</span></> : fyLabel(y.fy)}</span>
@@ -100,7 +101,7 @@ export function Chart({ story, showFiling }: { story: Story; showFiling: (id: st
           <li><i className="swatch profit" />Profit</li>
           {hasLoss && <li><i className="swatch loss" />Loss</li>}
           {hasCorrected && <li><i className="swatch fixed" />Unit corrected by us</li>}
-          {hasGap && <li><i className="swatch gap" />No accounts</li>}
+          {hasGap && <li><i className="swatch gap" />{hasUnusable ? 'No usable accounts' : 'No accounts'}</li>}
         </ul>
       )}
 

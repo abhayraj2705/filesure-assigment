@@ -1,4 +1,5 @@
 import { plural } from '../format'
+import { readFy } from '../normalise'
 import type { Rule } from '../types'
 
 /** Entries we could not read at all, or accounts whose year or unit makes no sense. */
@@ -14,6 +15,12 @@ export const setAside: Rule = (w) => {
     return false
   })
   if (w.setAside.length === 0) return []
+  for (const s of w.setAside) {
+    const raw = s.raw as { form?: unknown; financial_year?: unknown } | null
+    if (typeof raw?.form !== 'string' || raw.form.trim().toLowerCase() !== 'accounts') continue
+    const fy = typeof raw.financial_year === 'string' ? readFy(raw.financial_year) : null
+    if (fy !== null) w.unusable.set(fy, s.id)
+  }
   const n = w.setAside.length
   return [{
     id: 'set-aside', level: 'main', title: `${plural(n, 'filing')} could not be used`,
