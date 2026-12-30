@@ -65,6 +65,11 @@ describe('rules work on other companies', () => {
     expect(s.years.map((y) => y.figures!.revenue / 1e5)).toEqual([100, 1.2, 130, 1.5, 160])
     expect(s.findings.filter((f) => f.level === 'main').map((f) => f.id)).toEqual(['jump-2017', 'jump-2018', 'jump-2019', 'jump-2020'])
   })
+  it('does not use a year across a gap as proof', () => {
+    const s = story(company([accounts('A', '2015-16', 100, 5), accounts('B', '2018-19', 1.4, 0.1), accounts('C', '2019-20', 160, 9)]))
+    expect(s.years.find((y) => y.fy === 2018)!.figures!.revenue).toBe(140_000)
+    expect(s.findings.find((f) => f.id === 'jump-2018')!.saw).toContain('₹1 crore in 2015-16 to ₹1.4 lakh in 2018-19')
+  })
   it('reports but does not change a jump in the last year', () => {
     const s = story(company([accounts('A', '2016-17', 100, 5), accounts('B', '2017-18', 1.3, 0.1)]))
     expect(s.findings[0]!.id).toBe('jump-2017')

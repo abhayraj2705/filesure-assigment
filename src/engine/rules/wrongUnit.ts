@@ -21,7 +21,8 @@ export const wrongUnit: Rule = (w) => {
   years.forEach((fy, i) => {
     const before = years[i - 1]
     const after = years[i + 1]
-    if (before === undefined || after === undefined) return
+    // Years on the far side of a gap are too distant to prove anything.
+    if (before !== fy - 1 || after !== fy + 1) return
     const revenue = original.get(fy)!
     const [a, b] = [original.get(before)!, original.get(after)!]
     const isOutlier = ratio(revenue, a) > FAR && ratio(revenue, b) > FAR && revenue > a === revenue > b
@@ -69,7 +70,7 @@ export const wrongUnit: Rule = (w) => {
     if (ratio(a, b) <= FAR) return
     found.push({
       id: `jump-${fy}`, level: 'main', title: `Revenue jumps sharply in ${fyLabel(fy)}`,
-      saw: `Revenue goes from ${money(a)} to ${money(b)}, a change of more than ${FAR} times. One of the two may name the wrong unit.`,
+      saw: `Revenue goes from ${money(a)} in ${fyLabel(before)} to ${money(b)} in ${fyLabel(fy)}, a change of more than ${FAR} times. One of the two may name the wrong unit.`,
       did: 'Left both as filed, because the other years do not settle which one is wrong.',
       certainty: 'Unclear', filed: money(b), used: 'Not changed', sources: [w.figures.get(before)!.source, w.figures.get(fy)!.source],
     })
