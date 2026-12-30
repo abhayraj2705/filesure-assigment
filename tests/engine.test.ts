@@ -94,6 +94,15 @@ describe('rules work on other companies', () => {
     const s = story(company([accounts('A', '2016-17', 100, 5), accounts('A', '2017-18', 130, 6)]))
     expect(s.findings.map((f) => f.id)).toEqual(['id-clash'])
   })
+  it('uses the revised accounts even when their date cannot be read', () => {
+    const s = story(company([accounts('B', '2016-17', 90, 4, 'lakhs', { note: 'Revised', filed: 'soon' }), accounts('A', '2016-17', 100, 5)]))
+    expect(s.years[0]!.figures).toMatchObject({ source: 'B', replaced: 'A' })
+    expect(s.findings.find((f) => f.id === 'revision-2016')).toMatchObject({ did: 'Used the revised version.', certainty: 'Certain' })
+  })
+  it('admits when it cannot tell which version is newest', () => {
+    const s = story(company([accounts('A', '2016-17', 100, 5), accounts('B', '2016-17', 90, 4, 'lakhs', { filed: 'soon' })]))
+    expect(s.findings.find((f) => f.id === 'revision-2016')!.certainty).toBe('Unclear')
+  })
   it('sets aside bad entries and keeps the good ones', () => {
     const s = story(company([accounts('A', '2016-17', 100, 5), null, { id: 'B' }, accounts('C', '2017-18', 110, 6, 'dollars'), accounts('D', '2018-20', 120, 6)]))
     expect(s.years.map((y) => [y.fy, y.figures !== null, y.unusable])).toEqual([[2016, true, null], [2017, false, 'C']])
