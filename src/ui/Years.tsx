@@ -25,6 +25,7 @@ export function Years({ story, showFiling }: { story: Story; showFiling: (id: st
               <div>
                 <p className="sentence">
                   {yearSentence(y, story.years)}
+                  {(f || y.unusable) && <>{' '}<Source id={f?.source ?? y.unusable!} show={showFiling} /></>}
                   {f?.corrected && <>{' '}<span className="tag">Unit corrected by us</span></>}
                   {f?.replaced && <>{' '}<span className="tag">Revised figures</span></>}
                   {f?.partYear && <>{' '}<span className="tag">Part year</span></>}
