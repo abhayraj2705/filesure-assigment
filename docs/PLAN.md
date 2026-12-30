@@ -79,7 +79,7 @@ One page, in reading order:
 3. **Year by year.** One card per financial year, plain sentence first, filings underneath.
 4. **What we found in the data.** Each problem as: what we saw, what we did, how sure we are, source filing.
 5. **All filings.** Original values, untouched, for a CA or lawyer to check.
-6. **Try another file.** Paste or upload JSON, plus sample buttons for empty, broken and very long input.
+6. **Open another file**, from the top bar. Paste or choose a JSON file, plus samples for tidy, messy, very long, empty and broken input. `?sample=long` opens one directly.
 
 Section 6 exists because the brief judges "what it shows when the input is empty, wrong, or very long". Files are read in the browser and never uploaded.
 
@@ -89,7 +89,7 @@ Section 6 exists because the brief judges "what it shows when the input is empty
 - Indian number style: ₹11.25 crore, ₹54 lakh, 1,00,000.
 - Never use colour alone for loss, corrected or missing.
 - Design at 360 px first, then laptop. No sideways page scroll.
-- Check filesure.in's real colours and type before choosing ours.
+- filesure.in uses purple on white with navy text and a clean sans-serif. This page uses the same family of colours, without its logo.
 
 ---
 
@@ -107,10 +107,10 @@ JSON -> parse -> normalise -> reconcile -> narrate -> UI
 ```
 src/
   engine/       pure functions, no React
-    parse.ts  normalise.ts  reconcile.ts  narrate.ts  types.ts
-    rules/      one file per check
-  ui/           Header, Chart, Years, Findings, Filings, TryFile
-  data/filings.json
+    parse.ts  normalise.ts  narrate.ts  format.ts  types.ts  index.ts
+    rules/      one file per kind of check; this is the reconcile step
+  ui/           Summary, Chart, Years, Findings, Filings, OpenFile
+  data/         filings.json (original), samples.ts
 tests/
 ```
 
@@ -127,7 +127,8 @@ Correct a year only when all are true:
 
 1. As filed, revenue is more than 20 times away from **both** neighbouring years.
 2. Multiplying or dividing by 100 puts it within 3 times of both.
-3. Profit scales by the same factor.
+
+An earlier draft had a third condition, "profit scales by the same factor". It was dropped: one unit label covers both numbers, so profit always scales with revenue and the check could never fail.
 
 If only one neighbour exists, flag it and leave the number alone. Real growth of 5.2 times from 2016-17 to 2017-18 must not trigger it.
 
@@ -158,7 +159,9 @@ If time runs short, cut from the bottom of this list: share preview, 500-filing 
 
 ---
 
-## 6. Decisions for Abhay
+## 6. Open decisions
+
+Built with the suggested options so far. Each is still open to change.
 
 | # | Question | Suggested | Case against |
 |---|---|---|---|
