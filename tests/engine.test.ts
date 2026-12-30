@@ -75,6 +75,11 @@ describe('rules work on other companies', () => {
     expect(s.years[1]!.figures!.revenue).toBe(25_000_000)
     expect(s.findings.find((f) => f.id === 'wrong-unit-2017')!.did).toContain('close to both')
   })
+  it('corrects only a factor of 100, and reports anything else', () => {
+    const s = story(company([accounts('A', '2016-17', 100, 5), accounts('B', '2017-18', 130, 6, 'rupees'), accounts('C', '2018-19', 160, 9)]))
+    expect(s.years[1]!.figures!.revenue).toBe(130)
+    expect(s.findings.map((f) => f.id)).toEqual(expect.arrayContaining(['jump-2017', 'jump-2018']))
+  })
   it('reports but does not change a jump in the last year', () => {
     const s = story(company([accounts('A', '2016-17', 100, 5), accounts('B', '2017-18', 1.3, 0.1)]))
     expect(s.findings[0]!.id).toBe('jump-2017')

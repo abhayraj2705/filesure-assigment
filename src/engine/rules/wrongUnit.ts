@@ -2,6 +2,7 @@ import { fyLabel, money, UNIT_VALUE } from '../format'
 import type { Finding, Rule, Unit } from '../types'
 
 const FAR = 20 // this many times away from a neighbour cannot be ordinary growth
+const SLIP = 100 // lakhs and crores, the labels most easily swapped, differ by this much
 const NEAR = 3 // a corrected figure must land this close to both neighbours
 
 const ratio = (a: number, b: number) => (a > b ? a / b : b / a)
@@ -32,7 +33,7 @@ export const wrongUnit: Rule = (w) => {
     const from = filing.unit!
     const to = (Object.keys(UNIT_VALUE) as Unit[]).find((u) => {
       const v = filing.revenueRaw! * UNIT_VALUE[u]
-      return u !== from && ratio(v, a) <= NEAR && ratio(v, b) <= NEAR
+      return ratio(UNIT_VALUE[u], UNIT_VALUE[from]) === SLIP && ratio(v, a) <= NEAR && ratio(v, b) <= NEAR
     })
     if (to) candidates.set(fy, { to, a, b })
   })
