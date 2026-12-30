@@ -52,3 +52,5 @@ Add `?sample=` to the address: `clean`, `messy`, `long`, `empty` or `broken`.
 - The page never says why something happened, because the filings do not.
 
 See [the implementation plan](docs/PLAN.md) for the reasoning.
+
+The choices the AI made, and its mistakes, are in [the decision log](docs/DECISIONS.md).
