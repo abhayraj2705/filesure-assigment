@@ -127,8 +127,10 @@ Correct a year only when all are true:
 
 1. As filed, revenue is more than 20 times away from **both** neighbouring years.
 2. Multiplying or dividing by 100 puts it within 3 times of both.
+3. The neighbours are the years directly before and after, not years across a gap.
+4. Neither neighbour looks wrong in the same way. If one does, the evidence is circular, so report both and change neither.
 
-An earlier draft had a third condition, "profit scales by the same factor". It was dropped: one unit label covers both numbers, so profit always scales with revenue and the check could never fail.
+An earlier draft had another condition, "profit scales by the same factor". It was dropped: one unit label covers both numbers, so profit always scales with revenue and the check could never fail.
 
 If only one neighbour exists, flag it and leave the number alone. Real growth of 5.2 times from 2016-17 to 2017-18 must not trigger it.
 

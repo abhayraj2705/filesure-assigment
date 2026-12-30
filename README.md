@@ -47,7 +47,8 @@ Add `?sample=` to the address: `clean`, `messy`, `long`, `empty` or `broken`.
 ## Limits
 
 - The unit check changes a figure only when the years on both sides agree. A wrong unit in the first or last year is reported, not fixed.
-- Two neighbouring years with the same wrong unit would not be corrected.
+- Neighbouring years that both look wrong are reported, not fixed. So is a year next to a gap, or one that is out by anything other than 100 times.
+- A real collapse and recovery of about 100 times would look the same as a wrong unit, and would be "corrected". The page marks every correction and shows the filed value for this reason.
 - The page never says why something happened, because the filings do not.
 
 See [the implementation plan](docs/PLAN.md) for the reasoning.
