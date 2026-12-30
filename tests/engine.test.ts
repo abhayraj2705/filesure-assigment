@@ -70,6 +70,11 @@ describe('rules work on other companies', () => {
     expect(s.years.find((y) => y.fy === 2018)!.figures!.revenue).toBe(140_000)
     expect(s.findings.find((f) => f.id === 'jump-2018')!.saw).toContain('₹1 crore in 2015-16 to ₹1.4 lakh in 2018-19')
   })
+  it('does not say a corrected figure lies between its neighbours when it may not', () => {
+    const s = story(company([accounts('A', '2016-17', 100, 5), accounts('B', '2017-18', 2.5, 0.1), accounts('C', '2018-19', 160, 9)]))
+    expect(s.years[1]!.figures!.revenue).toBe(25_000_000)
+    expect(s.findings.find((f) => f.id === 'wrong-unit-2017')!.did).toContain('close to both')
+  })
   it('reports but does not change a jump in the last year', () => {
     const s = story(company([accounts('A', '2016-17', 100, 5), accounts('B', '2017-18', 1.3, 0.1)]))
     expect(s.findings[0]!.id).toBe('jump-2017')

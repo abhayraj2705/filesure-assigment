@@ -58,7 +58,7 @@ export const wrongUnit: Rule = (w) => {
     found.push({
       id: `wrong-unit-${fy}`, level: 'main', title: `The ${fyLabel(fy)} accounts name the wrong unit`,
       saw: `${filing.id} gives revenue as ${filing.revenueRaw} ${from}, or ${money(revenue)}. The year before was ${money(a)} and the year after ${money(b)}.`,
-      did: `Read it as ${to}, which fits between the two. This is our correction, not the company’s, so the year is marked wherever it appears.`,
+      did: `Read it as ${to}, which is close to both. This is our correction, not the company’s, so the year is marked wherever it appears.`,
       certainty: 'Very likely', filed: `${filing.revenueRaw} ${from}`, used: `${filing.revenueRaw} ${to}`, sources: [filing.id],
     })
   })
